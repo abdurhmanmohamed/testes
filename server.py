@@ -26,6 +26,7 @@ cache = Cache(app, config={'CACHE_TYPE': 'SimpleCache', 'CACHE_DEFAULT_TIMEOUT':
 login_manager = LoginManager(app)
 app.secret_key='abdomohamed'
 app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://postgres.avcbhiwatshznfgpiyur:abdo_mohame@aws-1-eu-north-1.pooler.supabase.com:6543/postgres"
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
 SUPABASE_URL = 'https://avcbhiwatshznfgpiyur.supabase.co'
 SUPABASE_KEY = 'sb_publishable_wZj5ZMt4XMTdHDbN6P6dLw_M2QM412m'
 BUCKET = 'data'
@@ -176,6 +177,15 @@ with app.app_context():
 def userloader(user_id):
     return db.get_or_404(Admin, user_id)
 
+
+@app.route('/health')
+def health():
+    return jsonify({"status": "ok"}), 200
+
+@app.errorhandler(Exception)
+def handle_exception(e):
+    import traceback
+    return jsonify({"error": str(e), "trace": traceback.format_exc()}), 500
 
 @app.route('/')
 @cache.cached(timeout=60, query_string=True)
